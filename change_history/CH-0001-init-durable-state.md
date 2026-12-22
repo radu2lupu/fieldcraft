@@ -1,7 +1,7 @@
 # CH-0001 — Initialize durable project state
 
 **Date:** 2026-05-17
-**Author:** radu (via Claude)
+**Author:** maintainer (via Claude)
 **Type:** Documentation scaffolding
 **Updates:** ARCHITECTURE.md, ROADMAP.md, change_history/ (all created)
 

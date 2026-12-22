@@ -277,7 +277,7 @@ fi
 # ---------------------------------------------------------------------------
 # 6b. Cold isolation: give the cold arm a genuinely memory-free codex environment.
 #
-#    BACKGROUND ON WHY THE FIRST ATTEMPT FAILED: codex's global ~/.codex/AGENTS.md (Radu's
+#    BACKGROUND ON WHY THE FIRST ATTEMPT FAILED: codex's global ~/.codex/AGENTS.md (the owner's
 #    user-level instructions, shared across all codex sessions on this machine) tells codex to
 #    run `fieldcraft query` at the start of any non-trivial task. The first version of this
 #    harness tried to suppress that by blanking FIELDCRAFT_SERVER_URL/FIELDCRAFT_HOME and

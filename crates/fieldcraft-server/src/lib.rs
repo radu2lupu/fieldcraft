@@ -3049,8 +3049,8 @@ mod tests {
             .post(format!("{base}/memories"))
             .bearer_auth(&token)
             .json(&memory_body(
-                "Talk to Dalma",
-                serde_json::json!({"people": ["Dalma"]}),
+                "Talk to Selma",
+                serde_json::json!({"people": ["Selma"]}),
             ))
             .send()
             .await
@@ -3067,7 +3067,7 @@ mod tests {
             .unwrap();
 
         let resp = client
-            .patch(format!("{base}/people/dalma"))
+            .patch(format!("{base}/people/selma"))
             .bearer_auth(&token)
             .json(&serde_json::json!({"merge_from": ["delma"]}))
             .send()
@@ -3075,7 +3075,7 @@ mod tests {
             .unwrap();
         assert_eq!(resp.status(), reqwest::StatusCode::OK);
         let body: serde_json::Value = resp.json().await.unwrap();
-        assert_eq!(body["person"]["canonical_id"], "dalma");
+        assert_eq!(body["person"]["canonical_id"], "selma");
         assert_eq!(body["person"]["mention_count"], 2);
 
         // Only the survivor remains.
@@ -3103,23 +3103,23 @@ mod tests {
             .post(format!("{base}/memories"))
             .bearer_auth(&token)
             .json(&memory_body(
-                "Talk to Dalma",
-                serde_json::json!({"people": ["Dalma"]}),
+                "Talk to Selma",
+                serde_json::json!({"people": ["Selma"]}),
             ))
             .send()
             .await
             .unwrap();
 
         let resp = client
-            .patch(format!("{base}/people/dalma"))
+            .patch(format!("{base}/people/selma"))
             .bearer_auth(&token)
-            .json(&serde_json::json!({"display_name": "Dalma Kovacs"}))
+            .json(&serde_json::json!({"display_name": "Selma Kovacs"}))
             .send()
             .await
             .unwrap();
         assert_eq!(resp.status(), reqwest::StatusCode::OK);
         let body: serde_json::Value = resp.json().await.unwrap();
-        assert_eq!(body["person"]["display_name"], "Dalma Kovacs");
+        assert_eq!(body["person"]["display_name"], "Selma Kovacs");
         handle.abort();
     }
 
@@ -3134,17 +3134,17 @@ mod tests {
             .post(format!("{base}/memories"))
             .bearer_auth(&token)
             .json(&memory_body(
-                "Talk to Dalma",
-                serde_json::json!({"people": ["Dalma"]}),
+                "Talk to Selma",
+                serde_json::json!({"people": ["Selma"]}),
             ))
             .send()
             .await
             .unwrap();
 
         let resp = client
-            .patch(format!("{base}/people/dalma"))
+            .patch(format!("{base}/people/selma"))
             .bearer_auth(&token)
-            .json(&serde_json::json!({"merge_from": ["dalma"]}))
+            .json(&serde_json::json!({"merge_from": ["selma"]}))
             .send()
             .await
             .unwrap();
@@ -3163,15 +3163,15 @@ mod tests {
             .post(format!("{base}/memories"))
             .bearer_auth(&token)
             .json(&memory_body(
-                "Talk to Dalma",
-                serde_json::json!({"people": ["Dalma"]}),
+                "Talk to Selma",
+                serde_json::json!({"people": ["Selma"]}),
             ))
             .send()
             .await
             .unwrap();
 
         let resp = client
-            .patch(format!("{base}/people/dalma"))
+            .patch(format!("{base}/people/selma"))
             .bearer_auth(&token)
             .json(&serde_json::json!({}))
             .send()

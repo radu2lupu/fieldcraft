@@ -36,7 +36,7 @@ The architecture decision is:
 - `cargo clippy -p fieldcraft-core -p fieldcraft-storage -p fieldcraft-retrieval --locked -- -D warnings`
 - `git diff --check`
 - Local copied-DB regression: the Oh Potato ingredient-display query returned lesson `9577588004301f8c25103d0368c103c8dcc7c3a5357ff4d0acccbcb824c8c165` first during PR verification.
-- Deployed follow-up: after Mac Mini deploy and full cue backfill, the same query returned the relevant lesson second behind an unrelated app-icon memory. Candidate admission is fixed, but ranking quality still needs a golden retrieval eval and tighter task-grounding.
+- Deployed follow-up: after the server deploy and full cue backfill, the same query returned the relevant lesson second behind an unrelated app-icon memory. Candidate admission is fixed, but ranking quality still needs a golden retrieval eval and tighter task-grounding.
 
 ## Affects
 

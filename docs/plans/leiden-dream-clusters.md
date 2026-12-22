@@ -1,7 +1,7 @@
 # Plan: Leiden Community Detection for Dream-Tier Clustering
 
 ## Status
-- Owner: Radu (orchestrated via Claude Code, implemented via Codex)
+- Owner: maintainer (orchestrated via Claude Code, implemented via Codex)
 - Last updated: 2026-07-02
 - Current phase: Implemented and verified; PR open
 - Decision log:

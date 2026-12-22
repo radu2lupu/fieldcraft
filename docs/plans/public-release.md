@@ -140,7 +140,7 @@ No runtime changes. Doc layout after this work:
   documented kinds (`77a3e42`) and the installer dropping the Gemini key (`bd7b363`). Gates: grep
   gate clean on the whole tree, 432 tests pass, clippy clean, relative links resolve. Remaining:
   Stage 5 owner decisions.
-- 2026-09-27 (later): production check found the mini server keyless since the Sep 8 reinstall
+- 2026-09-27 (later): production check found the server keyless since the Sep 8 reinstall
   (plist rewritten with only `RUST_LOG`), lifecycle apply unset since July, dream skipping every
   cluster. Added `fieldcraft_core::secrets` (`~/.fieldcraft/secrets.env`, env-first) so binaries
   find keys regardless of plist/env rewrites; installers strip plist copies; server logs key

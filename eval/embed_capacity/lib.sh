@@ -1,4 +1,4 @@
-# Shell glue for the capacity benchmark (runs on the mini inside ~/embed-bench).
+# Shell glue for the capacity benchmark (runs on the server inside ~/embed-bench).
 B=$HOME/embed-bench
 LS=$B/llama/llama-b12032/llama-server
 M=$B/models/embeddinggemma-2-Q8_0.gguf

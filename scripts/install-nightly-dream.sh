@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install the nightly dream-tier consolidation job (launchd, runs on the
-# authoritative server). Fires at 00:10 LOCAL time — the Mac Mini runs
+# authoritative server). Fires at 00:10 LOCAL time — the server runs
 # Europe/Berlin (CET/CEST), i.e. the store's least-used window, per plan.
 # Logs to ~/.fieldcraft/reports/nightly-dream.log. No Python.
 set -euo pipefail

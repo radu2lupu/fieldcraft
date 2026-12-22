@@ -1,4 +1,4 @@
-# EmbeddingGemma 2 capacity on the Mac mini (M4, 10 cores, 16 GB, shared live server)
+# EmbeddingGemma 2 capacity on the server (M4, 10 cores, 16 GB, shared live server)
 
 Date 2026-11-01. Capacity benchmark only, nothing deployed. No lesson text appears here: only counts, token lengths and timings.
 
@@ -65,7 +65,7 @@ First run, around the bulk plus query load: before p50 2,124 / p95 2,258 ms; dur
 Re-run with failure counting (0 failures in all): before p50 1,335 / p95 2,192; **during shared mix (bulk c=8 plus queries qc=4) p50 1,159 / p95 1,846**; after p50 1,315 / p95 2,073.
 Reading: the CLI takes 1-2 s with or without load, so wall time is dominated by something outside the embedding benchmark and noise is large (p95 varies between 1.8 and 4.5 s). The first run's outliers coincide with load, the re-run shows none, so a rare stall cannot be ruled out; this test cannot resolve it. Side effect: these 60 plus 5 test queries wrote rows to the production `retrieval_log` (the query path logs); delete them if they matter.
 
-## 8. Recommendation for the mini
+## 8. Recommendation for the server
 - **One text server, always on**: `llama-server -m embeddinggemma-2-Q8_0.gguf --embeddings --pooling mean --host 127.0.0.1 -np 4 -c 2560 -b 1024 -ub 1024 -t 4`, run niced. Expected resident memory about 0.5 GB (flat).
 - Do not add a dedicated query instance: it does not help beyond qc of about 4 and adds 0.5 GB.
 - Bulk jobs (re-embed, imports): on demand, client concurrency 8 at most (more only adds latency), taking 57 passages/s and about 91 percent of the GPU; ask clients to cap bulk concurrency at 2-4 so queries keep slots. This throttle was not measured.
@@ -77,4 +77,4 @@ Reading: the CLI takes 1-2 s with or without load, so wall time is dominated by 
 Per-size image latency and image token counts; embedding quality (any modality); queries alone at qc 4, 32, 64; query p95 crossing beyond qc=64 on shared and alone; bulk-throttle effect; powermetrics-based GPU power; cache or threads effects on query latency. Total wall time ran about 40 minutes, above the 25 minute target, because two scripts needed fixes (a hung `wait`, a missing query-only path) and were rerun.
 
 ## Cleanup
-`~/embed-bench` on the mini (binaries, models, texts, logs, results) is deleted, the watchdog is stopped, no llama-server, ecbench or watchdog process remains, nothing under `~/.fieldcraft` was modified (only read-only sqlite3 sampling plus the CLI queries noted above), no launchd job or system-wide install was touched, no sudo used. The text samples never left the mini. Local `/tmp` working files were removed. The tools in this directory are uncommitted.
+`~/embed-bench` on the server (binaries, models, texts, logs, results) is deleted, the watchdog is stopped, no llama-server, ecbench or watchdog process remains, nothing under `~/.fieldcraft` was modified (only read-only sqlite3 sampling plus the CLI queries noted above), no launchd job or system-wide install was touched, no sudo used. The text samples never left the server. Local `/tmp` working files were removed. The tools in this directory are uncommitted.

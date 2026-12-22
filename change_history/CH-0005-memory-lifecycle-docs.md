@@ -1,7 +1,7 @@
 # CH-0005 — Document the memory lifecycle as shipped and live
 
 **Date:** 2026-07-02
-**Author:** radu (via Claude)
+**Author:** maintainer (via Claude)
 **Type:** Documentation update
 **Updates:** README.md, ARCHITECTURE.md, ROADMAP.md, STATUS.md, docs/OPERATIONS.md, docs/plans/memory-lifecycle.md, ARCHITECTURE/INDEX.md, ROADMAP/INDEX.md
 
@@ -9,7 +9,7 @@
 
 No code changed in this pass — durable-state docs were reconciled against the memory lifecycle
 work that shipped over 2026-06-30 to 2026-07-02 (commits `65891b9`, `803cade`, `8068716`,
-`1814e1c`) and is now live on the authoritative Mac Mini server.
+`1814e1c`) and is now live on the authoritative server.
 
 1. **`docs/plans/memory-lifecycle.md`** — Status block and Wave 2-4 sections updated from
    "dispatched, in progress" to reflect the actual shipped state: L1-L4 live in production

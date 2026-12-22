@@ -772,7 +772,7 @@ mod tests {
     }
 
     #[test]
-    fn test_openai_backend_default_model_is_gpt4_1_mini() {
+    fn test_openai_backend_default_model() {
         // US-001: when LlmBackend::OpenAi has model=None, resolved model must be gpt-4.1.
         let pipeline = ExtractionPipeline {
             backend: LlmBackend::OpenAi {

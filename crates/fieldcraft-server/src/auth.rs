@@ -348,8 +348,8 @@ mod tests {
         assert!(policy.allows("127.0.0.1".parse().unwrap(), None));
         assert!(policy.allows("::1".parse().unwrap(), None));
         assert!(policy.allows("::ffff:127.0.0.1".parse().unwrap(), None));
-        assert!(!policy.allows("100.64.0.7".parse().unwrap(), None));
-        assert!(!policy.allows("192.168.1.20".parse().unwrap(), Some("guess")));
+        assert!(!policy.allows("192.0.2.7".parse().unwrap(), None));
+        assert!(!policy.allows("198.51.100.20".parse().unwrap(), Some("guess")));
     }
 
     #[test]
@@ -358,8 +358,8 @@ mod tests {
             secret: Some("s3cret".into()),
             open: false,
         };
-        assert!(with_secret.allows("100.64.0.7".parse().unwrap(), Some("s3cret")));
-        assert!(!with_secret.allows("100.64.0.7".parse().unwrap(), Some("wrong")));
+        assert!(with_secret.allows("192.0.2.7".parse().unwrap(), Some("s3cret")));
+        assert!(!with_secret.allows("192.0.2.7".parse().unwrap(), Some("wrong")));
         assert!(!with_secret.allows("127.0.0.1".parse().unwrap(), None));
 
         let open = EnrollPolicy {

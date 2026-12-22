@@ -28,7 +28,7 @@ Gemma − BM25 MRR@10 +0.027, paired bootstrap 95% CI [−0.002, +0.056]. overla
 since, so a confounded reference only): Gemma 0.395, BM25 0.361.
 
 **Not measured: Gemma vs Gemini.** The Gemini arm needs live Gemini query embeddings; no key was
-available on this machine and the mini's key was not used. Run `eval/embed_compare` with a Gemini
+available on this machine and the server's key was not used. Run `eval/embed_compare` with a Gemini
 arm before making Gemma the default.
 
 Calibration (2,000 sampled serving records × 26,681 others, both models): nearest-neighbour cosine

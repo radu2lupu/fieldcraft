@@ -3917,10 +3917,10 @@ FIELDCRAFT_DISTILLER=codex
         assert_eq!(
             select_fieldcraft_config_value(
                 "FIELDCRAFT_SERVER_URL",
-                Some("http://fieldcraft-server.example.ts.net:7777".to_string()),
+                Some("http://fieldcraft-server.example.com:7777".to_string()),
                 Some("http://127.0.0.1:7777".to_string()),
             ),
-            Some("http://fieldcraft-server.example.ts.net:7777".to_string())
+            Some("http://fieldcraft-server.example.com:7777".to_string())
         );
         assert_eq!(
             select_fieldcraft_config_value(
@@ -3947,7 +3947,7 @@ FIELDCRAFT_DISTILLER=codex
         assert!(is_loopback_fieldcraft_url("http://127.0.0.1:8888"));
         assert!(is_loopback_fieldcraft_url("http://[::1]:7777"));
         assert!(!is_loopback_fieldcraft_url(
-            "http://fieldcraft-server.example.ts.net:7777"
+            "http://fieldcraft-server.example.com:7777"
         ));
     }
 
@@ -3997,7 +3997,7 @@ FIELDCRAFT_DISTILLER=codex
     fn derive_project_from_path_claude_multiword_documents() {
         // FIX B: multi-word project name under Documents/ must be preserved
         let path = Path::new(
-            "/Users/alice/.claude/projects/-Users-alice-Documents-flower-fields/abc123/session.jsonl",
+            "/Users/user/.claude/projects/-Users-user-Documents-flower-fields/abc123/session.jsonl",
         );
         assert_eq!(derive_project_from_path(path), "flower-fields");
     }
@@ -4006,7 +4006,7 @@ FIELDCRAFT_DISTILLER=codex
     fn derive_project_from_path_claude_multiword_code() {
         // FIX B: multi-word project under Code/
         let path =
-            Path::new("/Users/radu/.claude/projects/-Users-radu-Code-fieldcraft/sess001.jsonl");
+            Path::new("/Users/user/.claude/projects/-Users-user-Code-fieldcraft/sess001.jsonl");
         assert_eq!(derive_project_from_path(path), "fieldcraft");
     }
 
@@ -4014,26 +4014,26 @@ FIELDCRAFT_DISTILLER=codex
     fn derive_project_from_path_claude_multiword_projects() {
         // FIX B: multi-word project under Projects/
         let path =
-            Path::new("/Users/bar/.claude/projects/-Users-bar-Projects-chief-of-staff/sess.jsonl");
+            Path::new("/Users/user/.claude/projects/-Users-user-Projects-chief-of-staff/sess.jsonl");
         assert_eq!(derive_project_from_path(path), "chief-of-staff");
     }
 
     #[test]
     fn derive_project_from_path_claude_fallback_no_known_root() {
         // FIX B: fallback when no known root — skip Users+username, take the rest
-        let path = Path::new("/Users/bar/.claude/projects/-Users-bar-some-weird-path/sess.jsonl");
+        let path = Path::new("/Users/user/.claude/projects/-Users-user-some-weird-path/sess.jsonl");
         assert_eq!(derive_project_from_path(path), "some-weird-path");
     }
 
     #[test]
     fn derive_project_from_path_codex_sessions() {
-        let path = Path::new("/Users/radu/.codex/sessions/abc/session.jsonl");
+        let path = Path::new("/Users/user/.codex/sessions/abc/session.jsonl");
         assert_eq!(derive_project_from_path(path), "codex");
     }
 
     #[test]
     fn derive_project_from_path_codex_archived() {
-        let path = Path::new("/Users/radu/.codex/archived_sessions/old.jsonl");
+        let path = Path::new("/Users/user/.codex/archived_sessions/old.jsonl");
         assert_eq!(derive_project_from_path(path), "codex");
     }
 
@@ -4069,14 +4069,14 @@ FIELDCRAFT_DISTILLER=codex
     #[test]
     fn codex_cwd_top_level_documents_flower_fields() {
         // FIX C: top-level cwd field → basename of the path
-        let content = r#"{"type":"start","cwd":"/Users/alice/Documents/flower-fields"}
+        let content = r#"{"type":"start","cwd":"/Users/user/Documents/flower-fields"}
 {"type":"message","role":"user","content":"hello"}"#;
         assert_eq!(codex_project_from_jsonl(content), "flower-fields");
     }
 
     #[test]
     fn codex_cwd_top_level_code_fieldcraft() {
-        let content = r#"{"type":"start","cwd":"/Users/alice/Code/fieldcraft"}
+        let content = r#"{"type":"start","cwd":"/Users/user/Code/fieldcraft"}
 {"type":"message","role":"user","content":"hello"}"#;
         assert_eq!(codex_project_from_jsonl(content), "fieldcraft");
     }
@@ -4084,7 +4084,7 @@ FIELDCRAFT_DISTILLER=codex
     #[test]
     fn codex_cwd_payload_nested() {
         // FIX C: cwd under payload sub-object
-        let content = r#"{"type":"session","payload":{"cwd":"/Users/foo/Projects/chief-of-staff","id":"abc"}}
+        let content = r#"{"type":"session","payload":{"cwd":"/Users/user/Projects/chief-of-staff","id":"abc"}}
 {"type":"message","content":"hi"}"#;
         assert_eq!(codex_project_from_jsonl(content), "chief-of-staff");
     }
@@ -4101,44 +4101,44 @@ FIELDCRAFT_DISTILLER=codex
 
     #[test]
     fn is_session_path_accepts_codex_sessions() {
-        let home = "/Users/radu";
-        let path = Path::new("/Users/radu/.codex/sessions/abc/session.jsonl");
+        let home = "/Users/user";
+        let path = Path::new("/Users/user/.codex/sessions/abc/session.jsonl");
         assert!(is_session_path(path, home));
     }
 
     #[test]
     fn is_session_path_accepts_codex_archived() {
-        let home = "/Users/radu";
-        let path = Path::new("/Users/radu/.codex/archived_sessions/old.jsonl");
+        let home = "/Users/user";
+        let path = Path::new("/Users/user/.codex/archived_sessions/old.jsonl");
         assert!(is_session_path(path, home));
     }
 
     #[test]
     fn is_session_path_accepts_claude_projects() {
-        let home = "/Users/radu";
-        let path = Path::new("/Users/radu/.claude/projects/-Users-radu-Code-foo/abc/session.jsonl");
+        let home = "/Users/user";
+        let path = Path::new("/Users/user/.claude/projects/-Users-user-Code-foo/abc/session.jsonl");
         assert!(is_session_path(path, home));
     }
 
     #[test]
     fn is_session_path_rejects_index_file() {
-        let home = "/Users/radu";
+        let home = "/Users/user";
         let path =
-            Path::new("/Users/radu/.claude/projects/-Users-radu-Code-foo/sessions-index.jsonl");
+            Path::new("/Users/user/.claude/projects/-Users-user-Code-foo/sessions-index.jsonl");
         assert!(!is_session_path(path, home));
     }
 
     #[test]
     fn is_session_path_rejects_json_config() {
-        let home = "/Users/radu";
-        let path = Path::new("/Users/radu/.claude/mcp-needs-auth-cache.json");
+        let home = "/Users/user";
+        let path = Path::new("/Users/user/.claude/mcp-needs-auth-cache.json");
         assert!(!is_session_path(path, home));
     }
 
     #[test]
     fn is_session_path_rejects_version_json() {
-        let home = "/Users/radu";
-        let path = Path::new("/Users/radu/.codex/version.json");
+        let home = "/Users/user";
+        let path = Path::new("/Users/user/.codex/version.json");
         assert!(!is_session_path(path, home));
     }
 
@@ -4717,11 +4717,11 @@ fn parse_session_jsonl(content: &str) -> Vec<fieldcraft_core::SourceTranscriptEn
 /// Rules:
 /// - `~/.codex/sessions/**/*.jsonl`  → "codex" (cwd-override happens in caller)
 /// - `~/.codex/archived_sessions/*.jsonl` → "codex"
-/// - `~/.claude/projects/-Users-foo-Documents-flower-fields/**/*.jsonl`
+/// - `~/.claude/projects/-Users-user-Documents-flower-fields/**/*.jsonl`
 ///   → strip leading `-`, find a known root segment (Documents, Code, Projects,
 ///   Developer, work, src), take everything after it joined with `-`.
-///   e.g. "-Users-foo-Documents-flower-fields" → "flower-fields"
-///   e.g. "-Users-foo-Code-fieldcraft"        → "fieldcraft"
+///   e.g. "-Users-user-Documents-flower-fields" → "flower-fields"
+///   e.g. "-Users-user-Code-fieldcraft"        → "fieldcraft"
 ///   Fallback when no known root: skip the first three dash-tokens (Users, USER, ?)
 ///   and take the rest joined with `-`.
 /// - Anything else → "unknown"
@@ -4734,7 +4734,7 @@ pub fn derive_project_from_path(path: &std::path::Path) -> String {
         // The next path component is the encoded directory name
         let encoded_dir = after.split('/').next().unwrap_or("");
         if !encoded_dir.is_empty() {
-            // encoded_dir looks like "-Users-foo-Documents-flower-fields"
+            // encoded_dir looks like "-Users-user-Documents-flower-fields"
             // Strip leading '-', then split on '-'
             let stripped = encoded_dir.trim_start_matches('-');
             let tokens: Vec<&str> = stripped.split('-').filter(|s| !s.is_empty()).collect();

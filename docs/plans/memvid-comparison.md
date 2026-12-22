@@ -18,7 +18,7 @@ multi-writer behaviour (stated as a known Memvid limit, not tested), any change 
 
 ## Data (not committed; private lesson text)
 
-- Snapshot of the production DB on the Mac mini, copied 2026-10-27 to
+- Snapshot of the production DB on the server, copied 2026-10-27 to
   `/Volumes/Development SSD/fieldcraft-memvid-eval/snapshot.sqlite3` (32,234 lessons, 30,633 with
   stored Gemini vectors, 22,323 logged retrievals, 7,982 outcome events).
 - Queries and labels: the `retrieval_log` x `lesson_outcome_events` join used by

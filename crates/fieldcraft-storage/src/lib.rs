@@ -1720,7 +1720,7 @@ mod tests {
     #[test]
     fn project_slug_from_symphony_workspace_uses_workspace_id() {
         assert_eq!(
-            project_slug_from_path("/Users/alice/Code/.symphony/workspaces/OH-104"),
+            project_slug_from_path("/Users/user/Code/.symphony/workspaces/OH-104"),
             "oh-104"
         );
     }

@@ -1746,15 +1746,15 @@ mod tests {
     #[test]
     fn rename_person_updates_display_name_and_bumps_revision() {
         let repo = repo();
-        repo.insert(person_input("Dalma")).unwrap();
-        let before = find_person(&repo.list_people().unwrap(), "dalma")
+        repo.insert(person_input("Selma")).unwrap();
+        let before = find_person(&repo.list_people().unwrap(), "selma")
             .unwrap()
             .clone();
-        let renamed = repo.rename_person("dalma", "Dalma Kovacs").unwrap();
-        assert_eq!(renamed.display_name, "Dalma Kovacs");
+        let renamed = repo.rename_person("selma", "Selma Kovacs").unwrap();
+        assert_eq!(renamed.display_name, "Selma Kovacs");
         assert_eq!(renamed.revision, before.revision + 1);
         // canonical_id and mentions untouched.
-        assert_eq!(renamed.canonical_id, "dalma");
+        assert_eq!(renamed.canonical_id, "selma");
         assert_eq!(renamed.mention_count, 1);
     }
 
@@ -1768,9 +1768,9 @@ mod tests {
     #[test]
     fn merge_people_unions_aliases_reattributes_mentions_and_actions() {
         let repo = repo();
-        // "Dalma" mentioned twice; misheard "Delma" once with an action assigned.
-        repo.insert(person_input("Dalma")).unwrap();
-        repo.insert(person_input("Dalma")).unwrap();
+        // "Selma" mentioned twice; misheard "Delma" once with an action assigned.
+        repo.insert(person_input("Selma")).unwrap();
+        repo.insert(person_input("Selma")).unwrap();
         repo.insert(MemoryInput {
             text: "Delma owes a reply".into(),
             audio_ref: None,
@@ -1785,27 +1785,27 @@ mod tests {
         // Sanity: split exists.
         let people = repo.list_people().unwrap();
         assert_eq!(people.len(), 2);
-        assert_eq!(find_person(&people, "dalma").unwrap().mention_count, 2);
+        assert_eq!(find_person(&people, "selma").unwrap().mention_count, 2);
         assert_eq!(find_person(&people, "delma").unwrap().mention_count, 1);
 
-        let merged = repo.merge_people("dalma", &["delma".to_string()]).unwrap();
+        let merged = repo.merge_people("selma", &["delma".to_string()]).unwrap();
 
         // Survivor has all 3 mentions; merged-away row gone.
         let people = repo.list_people().unwrap();
         assert_eq!(people.len(), 1);
-        assert_eq!(merged.canonical_id, "dalma");
+        assert_eq!(merged.canonical_id, "selma");
         assert_eq!(merged.mention_count, 3);
         assert!(find_person(&people, "delma").is_none());
 
         // Aliases unioned (display name "Delma" folded in).
         let aliases: Vec<String> = serde_json::from_value(merged.aliases.clone()).unwrap();
-        assert!(aliases.iter().any(|a| a == "Dalma"));
+        assert!(aliases.iter().any(|a| a == "Selma"));
         assert!(aliases.iter().any(|a| a == "Delma"));
 
         // Action reattributed to survivor.
         let actions = repo
             .view_actions(ActionFilter {
-                assignee: Some("dalma".into()),
+                assignee: Some("selma".into()),
                 ..Default::default()
             })
             .unwrap();
@@ -1824,25 +1824,25 @@ mod tests {
     #[test]
     fn merge_people_survives_rebuild_views() {
         let repo = repo();
-        repo.insert(person_input("Dalma")).unwrap();
+        repo.insert(person_input("Selma")).unwrap();
         repo.insert(person_input("Delma")).unwrap();
-        repo.merge_people("dalma", &["delma".to_string()]).unwrap();
+        repo.merge_people("selma", &["delma".to_string()]).unwrap();
         assert_eq!(repo.list_people().unwrap().len(), 1);
 
         // The whole point: re-derivation from blobs must NOT resurrect "delma".
         repo.rebuild_views().unwrap();
         let people = repo.list_people().unwrap();
         assert_eq!(people.len(), 1, "rebuild must not resurrect merged entity");
-        assert_eq!(people[0].canonical_id, "dalma");
+        assert_eq!(people[0].canonical_id, "selma");
         assert_eq!(people[0].mention_count, 2);
     }
 
     #[test]
     fn merge_people_refuses_self_merge() {
         let repo = repo();
-        repo.insert(person_input("Dalma")).unwrap();
+        repo.insert(person_input("Selma")).unwrap();
         let err = repo
-            .merge_people("dalma", &["dalma".to_string()])
+            .merge_people("selma", &["selma".to_string()])
             .unwrap_err();
         assert!(matches!(err, MemoryError::Invalid(_)));
     }
@@ -1852,7 +1852,7 @@ mod tests {
         let repo = repo();
         repo.insert(person_input("Delma")).unwrap();
         let err = repo
-            .merge_people("dalma", &["delma".to_string()])
+            .merge_people("selma", &["delma".to_string()])
             .unwrap_err();
         assert!(matches!(err, MemoryError::NotFound));
     }

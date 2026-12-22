@@ -1,9 +1,9 @@
 # Memory Lifecycle Plan — drop, consolidate, dream
 
 ## Status
-- Owner: Radu
+- Owner: maintainer
 - Last updated: 2026-07-02
-- Current phase: **L1-L4 LIVE on the authoritative Mac Mini server** (scheduled eviction applying,
+- Current phase: **L1-L4 LIVE on the authoritative server** (scheduled eviction applying,
   resurrection proven end-to-end in production). L5 (`fieldcraft dream`) is built and deployed but
   the G1 gate PASSED 2026-07-02 (n=19; steps -3.47, CI [-6.58,-0.53]); first supervised `--apply` ran: 3 provisional derived claims. See Change Log.
 - Parent: this is the lifecycle track of the larger Fieldcraft Usefulness Plan (delivery / shrink /
@@ -103,7 +103,7 @@ Files are concentrated, so waves are dependency-ordered. Parallelism only where 
   (contradicted-losers). The `fieldcraft lifecycle` CLI (`--apply` gated, dry-run default) and the
   server's `lifecycle_loop` (`fieldcraft-server/src/lib.rs:380`, 6h cadence via
   `FIELDCRAFT_LIFECYCLE_INTERVAL_SECS`) both call it. The server loop only archives when
-  `FIELDCRAFT_LIFECYCLE_APPLY=1` — set in the Mac Mini launchd plist. First production pass archived
+  `FIELDCRAFT_LIFECYCLE_APPLY=1` — set in the server launchd plist. First production pass archived
   41 records, reversible and audited.
 - **L3 — resurrection guard.** SHIPPED. After every live retrieval the server spawns a background
   task (`tokio::spawn`, never on the response path) that scans plain `tier='archive'` records
@@ -205,7 +205,7 @@ Files are concentrated, so waves are dependency-ordered. Parallelism only where 
   --max-clusters 3`, logs to ~/.fieldcraft/reports/nightly-dream.log. Added the nightly-idempotence
   guard: a cluster any of whose members already sources a derived claim is skipped, so daily runs
   never mint near-duplicate uber-lessons. Installer: scripts/install-nightly-dream.sh.
-- 2026-07-02 (c): Design decision (Radu): dreaming is synthesis-first; dedupe falls out of it.
+- 2026-07-02 (c): Design decision (owner): dreaming is synthesis-first; dedupe falls out of it.
   Softened the "originals retained untouched" guardrail to demote-on-promotion: when a derived
   claim earns promotion to active, its sources are superseded/archived (audited, non-serving) so
   the canonical becomes the sole serving representative. Never at synthesis time — per the

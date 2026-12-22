@@ -2,7 +2,7 @@
 
 ## Status
 
-- Owner: Radu
+- Owner: maintainer
 - Last updated: 2026-11-16
 - Current phase: stage 1 (item model, per-source files, `POST /items:batch`, `DELETE /sources/<id>`)
   and item search (`GET /search`, the items part of stage 3) built on lane
@@ -12,7 +12,7 @@
   question of stage 0 is settled (both 768, see Current Evidence). Owner direction 2026-11-04: Fieldcraft is the
   storage backend for IWT things (IWT moves its things stack onto it), the nexus that collects all
   content, and gets its own Spotlight-style launcher. One decision remains open (offline on iPhone).
-- Extends [shared-memory-platform.md](shared-memory-platform.md) (one server on the Mac mini,
+- Extends [shared-memory-platform.md](shared-memory-platform.md) (one shared server,
   EmbeddingGemma 2, access filter, graph). Builds on the local branches `feat/forgetting`,
   `feat/author-provenance` and `feat/memory-scope` (clone `/Volumes/SSD 1/fieldcraft-merge`). Move
   this file into that line when the branches are consolidated.
@@ -83,7 +83,7 @@ From a read of both repos on 2026-11-04 (paths are in those repos):
   inference and search stay on this device. These components receive no history, page contents or
   queries through a hosted embedding service." The semantic-search plan: private readable content,
   embeddings and queries must never reach a backend. The mail plan: bodies stay on the device.
-- **Capacity on the mini** (eval/embed_capacity/RESULTS.md): about 57 passages per second for
+- **Capacity on the server** (eval/embed_capacity/RESULTS.md): about 57 passages per second for
   EmbeddingGemma 2 text, 485 MB resident, query p95 319 ms at 16 clients during bulk embedding.
 - **Dimension: no mismatch (checked 2026-11-16).** IWT's search model `embeddinggemma2` is 768-dimensional
   (`EmbeddingRuntime/Resources/models.json` lines 13, 54, 62), as is Fieldcraft's Gemma provider, with
@@ -95,14 +95,14 @@ From a read of both repos on 2026-11-04 (paths are in those repos):
 ## Requirements
 
 - **Decided 2026-11-04 (owner): content may live on the owner's own server.** All content is collected
-  on the Mac mini over Tailscale. IWT's NOTICE ("search stays on this device") and the mail plan's
+  on the server over Tailscale. IWT's NOTICE ("search stays on this device") and the mail plan's
   "bodies stay on the device" are reworded to "your devices and your own server" when stage 4 ships;
   no third party ever sees content, queries or vectors. Private windows are still never captured.
   Per-source switches stay (a mail account can be headers-only), default on.
-- **Owner decision, offline on iPhone (open).** The mini is not always reachable, and IWT now writes
+- **Owner decision, offline on iPhone (open).** The server is not always reachable, and IWT now writes
   My Things to it. Recommended: the IWT client keeps a local cache of recent items and an outbox for
   writes made offline (replayed on reconnect, idempotent by `(source, external_id)`), with basic
-  local text search over the cache; full search needs the mini. Alternative: keep IWT's whole local
+  local text search over the cache; full search needs the server. Alternative: keep IWT's whole local
   index as a fallback, which keeps two engines alive.
 - **Owner decision, launcher home (open).** Recommended: a separate private repo
   (`fieldcraft-launcher`, AppKit, Swift), because the Fieldcraft repo is public and Rust-only.
@@ -146,7 +146,7 @@ cursor) and `DELETE /sources/<id>`. Each app runs its connector:
 Tokens are bound to an app and, where relevant, an agent (`feat/author-provenance`), so the server
 knows which source a batch may write.
 
-**Embedding.** One sidecar on the mini (EmbeddingGemma 2, one dimension after the mismatch above is
+**Embedding.** One sidecar on the server (EmbeddingGemma 2, one dimension after the mismatch above is
 settled), a background queue ordered lessons first, then recent items, then backfill. Chunking shared
 with IWT's rule (800 characters, 160 overlap) so vectors are comparable.
 
@@ -174,7 +174,7 @@ launch-count boost). Shape:
   the lesson with its author tag, Quick Look for files.
 - Actions on each result: open in its own app (IWT, mail, HiComputer), copy link, hand to an agent as
   context, mark private, forget.
-- Filters typed as tokens: `mail:`, `from:dalma`, `in:<room>`, `kind:lesson`, `by:<agent>`, dates.
+- Filters typed as tokens: `mail:`, `from:anna`, `in:<room>`, `kind:lesson`, `by:<agent>`, dates.
 - A display-context switch with a visible badge: in shared-screen mode only display-safe kinds show.
   Automatic detection of screen sharing is a later step after checking what macOS exposes.
 - Questions, not only keywords ("what did we decide about pricing") are answered from the top results
@@ -195,7 +195,7 @@ items link to them. Used for filters and display first, ranking only after a rep
 
 **Scale to check.** 100,000 mail messages at about 3 chunks each is about 300,000 chunks; at
 57 passages per second that is about 90 minutes of initial embedding, and about 230 MB of int8
-vectors, which brute-force search on the mini can still handle. Measure before choosing an ANN index.
+vectors, which brute-force search on the server can still handle. Measure before choosing an ANN index.
 
 ## Implementation Stages
 
@@ -225,12 +225,12 @@ Rollback: each connector is off by a setting; the item files can be deleted with
   not in never appear in results, logs or `retrieval_log`.
 - Quality: lesson replay (865 queries) unchanged; the new 100-query Command-T set for items; a
   HiComputer query set built from real agent questions.
-- Load: bulk mail ingest while agents query lessons on the mini; lesson p95 within today's budget.
+- Load: bulk mail ingest while agents query lessons on the server; lesson p95 within today's budget.
 
 ## Review Plan
 
 Wrong problem (does the owner need one index, or one search across indexes); privacy regressions
-against the written promises; moved cost (mini RAM and disk, embedding backlog); complexity of
+against the written promises; moved cost (server RAM and disk, embedding backlog); complexity of
 keeping two engines during the cutover; evidence that cross-kind results are actually better.
 
 ## Definition Of Done

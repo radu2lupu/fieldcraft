@@ -1,7 +1,7 @@
 # Fieldcraft as the shared memory and artifact backend
 
 ## Status
-- Owner: Radu
+- Owner: maintainer
 - Last updated: 2026-11-01
 - Phase: planning. Nothing here is built. It extends
   [local-embeddings-and-query-load.md](local-embeddings-and-query-load.md). Another agent has since
@@ -29,14 +29,14 @@ curated lessons, not pages or files.
 - "What was that page about X I saved last week" and "what did we decide about X" are answered from
   one index, each from its own kind of record.
 - Deleting a source (one browser profile, one app) removes everything it wrote and its vectors.
-- If the mini is unreachable, IWT answers keyword-only from its own bounded index and says so;
-  nothing is lost on reconnect. Nothing leaves a device for the mini unless the source is enabled.
+- If the server is unreachable, IWT answers keyword-only from its own bounded index and says so;
+  nothing is lost on reconnect. Nothing leaves a device for the server unless the source is enabled.
 
 ## Scope and non-goals
 
 In: the record model (kind, origin, modality, visibility), typed relations between records and
 entities, display contexts and the access filter, one embedding contract shared with IWT, a
-single-server deployment on the Mac mini with a measured capacity, and the IWT cutover path. Single owner: this is a private server for the owner and their own apps and agents over Tailscale;
+single-server deployment with a measured capacity, and the IWT cutover path. Single owner: this is a private server for the owner and their own apps and agents over Tailscale;
 multi-user tenancy is a non-goal, and sizing assumes at most about 16 concurrent clients. Out for now: a standalone Spotlight-replacement
 app, general file crawling (the DigUp-style file layer, `lesson:d6690604`), ANN indexes before the
 corpus needs them, and any iOS in-process engine (iOS keeps IWT's current path until measured).
@@ -46,7 +46,7 @@ corpus needs them, and any iOS in-process engine (iOS keeps IWT's current path u
 - Fieldcraft snapshot (2026-10-27): 32,234 lessons; `knowledge_relations` 10 rows, `mentions` 4,
   `people` 4, `projects` 4; `origin_class` is `unknown` on all rows; `protected` is 0 on all rows;
   9,416 `mem_*` rows from dictation sit in the lesson corpus and match short chat prompts.
-- IWT (`/Users/radulupu/Code/iwantthings_ios`, branch `feat/iphone-duo`, mapped 2026-11-01): the
+- IWT (`iwantthings_ios`, branch `feat/iphone-duo`, mapped 2026-11-01): the
   embedder is already EmbeddingGemma 2 Q8 through llama.cpp b11476, a macOS subprocess worker
   (JSON lines over pipes, 30 s idle exit) and an in-process path on iOS, with an on-demand vision
   projector and measured parity (min cosine 0.9999 vs fp32). The store is `content.sqlite` with FTS5
@@ -58,7 +58,7 @@ corpus needs them, and any iOS in-process engine (iOS keeps IWT's current path u
   tightly coupled to the vector layout. No code in IWT calls Fieldcraft; the Gate-3 curator that
   would write to it is fail-closed (`localChoirAvailable` is never true in production).
 - IWT's `NOTICE.txt` promises that inference and search stay on the device and that history, page
-  contents and queries reach no hosted service. A server-side Fieldcraft on the Mac mini would break
+  contents and queries reach no hosted service. A server-side Fieldcraft on the server would break
   that promise for page content.
 - Model fact (page read 2026-11-01): EmbeddingGemma 2 embeds text, code, image, video and audio into
   one 768-dim space; text 270M, +image 440M, +audio 570M; 280 tokens per image, 25 per second of
@@ -73,9 +73,9 @@ corpus needs them, and any iOS in-process engine (iOS keeps IWT's current path u
    that contract (today the pins differ: IWT b11476, Fieldcraft plan b12032). Swapping IWT's
    embedder buys nothing by itself: it is the same model. The gain is a shared store, shared
    retrieval and one place for admission and access.
-2. One server. The Mac mini runs the single embedding and memory service for every client (agents,
+2. One server. It runs the single embedding and memory service for every client (agents,
    IWT, HiComputer, later apps); clients hold no model and no index of their own beyond what they
-   need to degrade offline (IWT keeps keyword search if the mini is unreachable). Owner decision
+   need to degrade offline (IWT keeps keyword search if the server is unreachable). Owner decision
    2026-11-01, replacing the earlier "local engine per device" proposal. Consequences to settle in
    stage 4: IWT's `NOTICE.txt` promise ("inference and search stay on this device") is rewritten to
    "on your own server" and gated by a per-source switch; every client authenticates with its own
@@ -98,9 +98,9 @@ corpus needs them, and any iOS in-process engine (iOS keeps IWT's current path u
    profile (per-query z-score fusion and keyword coverage, never embed numeric-heavy text,
    per `lesson:d6690604`), chosen by the kind filter.
 
-## Capacity (measured on the Mac mini 2026-11-01; eval/embed_capacity/RESULTS.md)
+## Capacity (measured on the server 2026-11-01; eval/embed_capacity/RESULTS.md)
 
-Mini: Apple M4, 10 cores, 16 GB, shared with other services (probe 2026-11-01: 77% memory free,
+Server: Apple M4, 10 cores, 16 GB, shared with other services (probe 2026-11-01: 77% memory free,
 load 1.5, fieldcraft-server 180 MB RSS, no llama.cpp or GGUF installed, 74 GB disk free). Open:
 resident memory per footprint (text 270M, +image 440M, +audio 570M), passages per second at 1, 4,
 8 and 16 concurrent clients, query-embedding latency under that load, time to re-embed 33k lessons,
@@ -108,7 +108,7 @@ image embed time, whether audio runs in llama.cpp at all, and the effect on `GET
 while embedding runs. Gate: query-embedding p95 within the deadline at 16 concurrent clients while
 a bulk re-embed runs at lower priority, and memory pressure stays normal.
 
-Result: the mini is enough for text. llama.cpp b12032, `-np 4 -c 2560 -b 1024 -ub 1024 -t 4`: 485 MB
+Result: the server is enough for text. llama.cpp b12032, `-np 4 -c 2560 -b 1024 -ub 1024 -t 4`: 485 MB
 resident, about 57 passages/s (GPU-bound, 91% Metal), re-embedding 33,000 lessons about 9.6 min.
 Queries alone p50 12 ms; with bulk running on the same server p95 203 ms at 1 client and 319 ms at 16
 (inside the 800 ms deadline). A second query-only server does not help beyond about 4 clients (shared
@@ -138,7 +138,7 @@ Not measured: embedding quality for any modality, load above 64 clients, bulk co
 - `fieldcraft-storage`: records, vectors by tag, edges, entities; no policy logic.
 - `fieldcraft-retrieval`: encode, per-kind profiles, graph-aware expansion; calls the access filter
   first.
-- One service: the existing server binary on the Mac mini; every client reaches it over Tailscale
+- One service: the existing server binary; every client reaches it over Tailscale
   with its own key and source id; one llama.cpp sidecar next to it loads the vision and audio
   projectors on demand.
 - IWT keeps capture, UI and its encrypted sync until a cutover gate passes; it calls Fieldcraft
@@ -154,7 +154,7 @@ Not measured: embedding quality for any modality, load above 64 clients, bulk co
    flag; measure on the 865-query set that expansion does not lower hit@1 (G: no loss beyond CI).
 3. Embedding contract moved to `fieldcraft-core`; IWT manifest reads it; one llama.cpp pin; parity
    check against IWT's fp32 fixtures.
-4. Embedding sidecar and per-client keys on the mini; IWT writes saves and events with a source id; admission rules and
+4. Embedding sidecar and per-client keys on the server; IWT writes saves and events with a source id; admission rules and
    per-source deletion.
 5. Multimodal records (images first): on-demand projector, RAM measured on the 16 GB server and a
    laptop; text rendering stored with the vector.
@@ -195,7 +195,7 @@ Not measured: no benchmark of either approach exists.
   stage 6.
 - Privacy: egress test that confidential canaries from private windows and private records never
   appear in any outbound request, any result in a restricted context, or any log.
-- Ops: RAM and latency on the Mac mini, a laptop and (before any iOS work) a physical iPhone.
+- Ops: RAM and latency on the server, a laptop and (before any iOS work) a physical iPhone.
 
 ## Review plan
 
@@ -220,13 +220,13 @@ Adversarial angles: wrong problem (is a shared engine needed or only a shared em
 
 - Which sources may ever leave the device, and which kinds default to hidden in a shared-screen
   context.
-- Whether IWT's own cross-device sync stays once the mini holds the index.
+- Whether IWT's own cross-device sync stays once the server holds the index.
 - Whether iOS gets the engine in-process later or stays on IWT's own store.
 
 ## Change log
 
 - 2026-11-01: plan written from the owner's direction and the IWT stack map.
-- 2026-11-01: decision 2 changed from per-device engines to one server on the Mac mini; capacity
+- 2026-11-01: decision 2 changed from per-device engines to one shared server; capacity
   section added.
 - 2026-11-02: launcher UI baseline set to nanolight (fork as shell, Fieldcraft behind it).
 - 2026-11-04: launcher decision changed: nanolight is the behavioral reference, UI built in AppKit.

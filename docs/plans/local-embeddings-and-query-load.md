@@ -1,7 +1,7 @@
 # Local embeddings and query-path load
 
 ## Status
-- Owner: Radu
+- Owner: maintainer
 - Last updated: 2026-11-01
 - Current phase: stages 1-4 implemented and measured on a copy; nothing deployed. Open: the
   Gemini-vs-Gemma replay (needs a Gemini key) before Gemma becomes the default; G3 at 16 concurrent.
@@ -57,7 +57,7 @@ embeddings; ANN indexes (exact cosine over ~30k x 768 stays well under 10 ms); c
 - Server code: `search_lessons_handler` runs `retrieve_from_repository` under `state.repo.lock()`
   on the async worker; `encode_dense` is called inside it. The resurrection scan also holds the
   lock and decodes every archive vector per query.
-- Mac mini (server): Apple M4, 10 cores, 16 GB.
+- Server: Apple M4, 10 cores, 16 GB.
 
 ## Model and runtime decision
 
@@ -147,17 +147,17 @@ Gates:
   skipped, resumable; a server on the same file answered throughout with 0 errors.
 - G3 not met as written (p95 <= 850 ms at 16): embedding is bounded (fallbacks above), but ranking
   CPU (FTS5 BM25 and identity admission, ~100-200 ms per query) at 16 concurrent on this shared
-  laptop gives p95 1.75 s with Gemma. Not measured on the mini (M4, 10 cores).
+  laptop gives p95 1.75 s with Gemma. Not measured on the server (M4, 10 cores).
 - G4 partly: Gemma vs BM25-only measured (CH-0014); Gemma vs Gemini not measured (no key), so
   Gemma is not the default. Thresholds recalibrated (CH-0014).
 
 ## Deploy and rollback
 
-For the owner to approve. Nothing below has been run on the Mac mini.
+For the owner to approve. Nothing below has been run on the server.
 
 Order (each step is safe to stop after; the server keeps answering throughout):
 
-1. **Back up** on the mini: `sqlite3 ~/.fieldcraft/memory.sqlite3 ".backup ~/.fieldcraft/backups/pre-embeddings-$(date +%Y%m%d).sqlite3"`
+1. **Back up** on the server: `sqlite3 ~/.fieldcraft/memory.sqlite3 ".backup ~/.fieldcraft/backups/pre-embeddings-$(date +%Y%m%d).sqlite3"`
    (~500 MB; `scripts/install-macos-launchagent.sh` also takes one).
 2. **Deploy the new binaries with the provider unchanged** (Gemini stays the default):
    `git pull --ff-only && scripts/install-macos-launchagent.sh` (or `fieldcraft update`). On first
@@ -172,7 +172,7 @@ Order (each step is safe to stop after; the server keeps answering throughout):
    Check: `curl -s 127.0.0.1:7778/v1/models` lists `embeddinggemma-2-Q8_0`.
 4. **Build Gemma vectors** while Gemini keeps serving:
    `FIELDCRAFT_EMBED_GEMMA_URL=http://127.0.0.1:7778 fieldcraft reindex --provider gemma`
-   on the mini (local catalog). ~33k records; ~21 min on the laptop under load, mini speed not
+   on the server (local catalog). ~33k records; ~21 min on the laptop under load, server speed not
    measured. Resumable: rerun after any interruption. Queries keep working (they read Gemini
    vectors; WAL readers are not blocked).
 5. **Owner decision made (G4 waived 2026-11-04); needs the owner's go for the production switch:**
